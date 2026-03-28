@@ -1,5 +1,16 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import { 
+    BookOpen, 
+    FolderGit2, 
+    LayoutGrid, 
+    AppWindow, 
+    Radio, 
+    Settings2, 
+    ScrollText, 
+    AlertTriangle,
+    ShieldCheck,
+    MessageSquareCode
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
@@ -21,6 +32,37 @@ const mainNavItems: NavItem[] = [
         title: 'Dashboard',
         href: dashboard(),
         icon: LayoutGrid,
+    },
+];
+
+const managementNavItems: NavItem[] = [
+    {
+        title: 'Apps',
+        href: '/apps',
+        icon: AppWindow,
+    },
+    {
+        title: 'Channels',
+        href: '/channels',
+        icon: Radio,
+    },
+    {
+        title: 'Rules',
+        href: '/rules',
+        icon: Settings2,
+    },
+];
+
+const observabilityNavItems: NavItem[] = [
+    {
+        title: 'Notifications',
+        href: '/logs',
+        icon: ScrollText,
+    },
+    {
+        title: 'Failed',
+        href: '/logs/failed',
+        icon: AlertTriangle,
     },
 ];
 
@@ -53,7 +95,9 @@ export function AppSidebar() {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={mainNavItems} label="Platform" />
+                <NavMain items={managementNavItems} label="Management" />
+                <NavMain items={observabilityNavItems} label="Observability" />
             </SidebarContent>
 
             <SidebarFooter>

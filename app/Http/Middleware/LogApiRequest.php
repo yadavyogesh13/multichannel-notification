@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Str;
+use App\Jobs\LogApiRequestJob;
 
 class LogApiRequest
 {
@@ -17,6 +18,9 @@ class LogApiRequest
     public function handle(Request $request, Closure $next): Response
     {
         $traceId = (string) Str::uuid();
+
+        // Attach trace_id to request attributes for reused in Controller
+        $request->attributes->set('trace_id', $traceId);
 
         $start = microtime(true);
 

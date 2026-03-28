@@ -16,8 +16,8 @@ return new class extends Migration
             $table->uuid('trace_id')->unique();
             $table->foreignId('app_id')->constrained();
             $table->foreignId('rule_id')->nullable()->constrained()->nullOnDelete();
-            $table->foreignId('channel_id')->constrained();
-            $table->enum('channel_type', ['sms','email','slack','whatsapp','discord','push']);
+            $table->foreignId('channel_id')->nullable()->constrained()->nullOnDelete();
+            $table->enum('channel_type', ['sms','email','slack','whatsapp','discord','push'])->nullable();
             $table->string('event_type', 100);
             $table->string('recipient_masked');
             $table->enum('status', [

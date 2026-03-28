@@ -31,4 +31,36 @@ class User extends Authenticatable
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
+
+    /**
+     * Get the applications owned by the user.
+     */
+    public function apps(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(App::class);
+    }
+
+    /**
+     * Get all channels across all apps for the user.
+     */
+    public function channels(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(Channel::class, App::class);
+    }
+
+    /**
+     * Get all rules across all apps for the user.
+     */
+    public function rules(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(Rule::class, App::class);
+    }
+
+    /**
+     * Get all notification logs across all apps for the user.
+     */
+    public function logs(): \Illuminate\Database\Eloquent\Relations\HasManyThrough
+    {
+        return $this->hasManyThrough(NotificationLog::class, App::class);
+    }
 }
