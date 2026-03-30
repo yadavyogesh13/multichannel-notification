@@ -31,11 +31,11 @@ class ChannelController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'app_id' => 'required|exists:apps,id',
-            'type' => 'required|in:sms,email,slack',
-            'name' => 'required|string|max:255',
-            'config' => 'required|array',
-            'is_active' => 'boolean',
+            'app_id'        => 'required|exists:apps,id',
+            'type'          => 'required|in:sms,email,slack',
+            'display_name'  => 'required|string|max:255',
+            'config_encrypted'   => 'required|array',
+            'is_active'     => 'boolean',
         ]);
 
         // Basic ownership check for app\_id
@@ -47,6 +47,30 @@ class ChannelController extends Controller
     }
 
     /**
+     * Display the specified channel.
+     */
+    public function show(Channel $channel): Response
+    {
+        $this->authorize('view', $channel);
+        return Inertia::render('channels/show', [
+            'channel' => $channel->load('app'),
+        ]);
+    }
+
+    /**
+     * Show the form for editing the specified channel.
+     */
+    public function edit(Channel $channel): Response
+    {
+        $this->authorize('update', $channel);
+        return Inertia::render('channels/edit', [
+            'channel' => $channel,
+            'apps' => auth()->user()->apps()->get(),
+        ]);
+    }
+
+
+    /**
      * Update the specified channel.
      */
     public function update(Request $request, Channel $channel): RedirectResponse
@@ -54,9 +78,9 @@ class ChannelController extends Controller
         $this->authorize('update', $channel);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
-            'config' => 'required|array',
-            'is_active' => 'required|boolean',
+            'display_name'  => 'required|string|max:255',
+            'config_encrypted'        => 'required|array',
+            'is_active'     => 'required|boolean',
         ]);
 
         $channel->update($validated);
@@ -87,6 +111,7 @@ class ChannelController extends Controller
             'event_type' => 'system.test',
             'recipient_masked' => $validated['recipient'], // Mask it if sensitive
             'status' => 'queued',
+            'idempotency_key' => 'test_' . $traceId,
         ]);
 
         // Dispatch job

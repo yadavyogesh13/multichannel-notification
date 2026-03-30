@@ -33,12 +33,26 @@ class AppController extends Controller
 
         $rawKey = App::generateApiKey();
 
-        $app = auth()->user()->apps()->create($validated);
-        $app->api_key = $rawKey; // Uses the attribute setter
+        // Create the instance without saving
+        $app = new App($validated);
+        $app->user_id = auth()->id();
+        $app->api_key = $rawKey; // This triggers the setter in the model
         $app->save();
+
 
         return redirect()->route('apps.index')
             ->with('success', 'App created successfully. Your API Key is: ' . $rawKey);
+    }
+
+    /**
+     * Show the form for editing the specified app.
+     */
+    public function edit(App $app): Response
+    {
+        $this->authorize('view', $app);
+        return Inertia::render('apps/edit', [
+            'app' => $app,
+        ]);
     }
 
     /**

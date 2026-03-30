@@ -1,12 +1,12 @@
 import { Link } from '@inertiajs/react';
-import { 
-    BookOpen, 
-    FolderGit2, 
-    LayoutGrid, 
-    AppWindow, 
-    Radio, 
-    Settings2, 
-    ScrollText, 
+import {
+    BookOpen,
+    FolderGit2,
+    LayoutGrid,
+    AppWindow,
+    Radio,
+    Settings2,
+    ScrollText,
     AlertTriangle,
     ShieldCheck,
     MessageSquareCode
@@ -61,7 +61,7 @@ const observabilityNavItems: NavItem[] = [
     },
     {
         title: 'Failed',
-        href: '/logs/failed',
+        href: '/logs?status=failed',
         icon: AlertTriangle,
     },
 ];

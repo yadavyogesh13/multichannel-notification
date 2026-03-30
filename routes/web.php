@@ -2,12 +2,15 @@
 
 use Illuminate\Support\Facades\Route;
 use Laravel\Fortify\Features;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\AppController;
+use App\Http\Controllers\ChannelController;
+use App\Http\Controllers\RuleController;
+use App\Http\Controllers\LogController;
 
 Route::inertia('/', 'welcome', [
     'canRegister' => Features::enabled(Features::registration()),
 ])->name('home');
-
-use App\Http\Controllers\AppController;
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');

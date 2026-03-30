@@ -1,11 +1,11 @@
 import { Head, useForm, router } from '@inertiajs/react';
-import { 
-    Plus, 
-    MoreVertical, 
-    Trash2, 
-    Radio, 
-    Mail, 
-    MessageSquare, 
+import {
+    Plus,
+    MoreVertical,
+    Trash2,
+    Radio,
+    Mail,
+    MessageSquare,
     Zap,
     ExternalLink,
     ShieldCheck,
@@ -16,22 +16,22 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { 
-    DropdownMenu, 
-    DropdownMenuContent, 
-    DropdownMenuItem, 
-    DropdownMenuLabel, 
-    DropdownMenuSeparator, 
-    DropdownMenuTrigger 
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuLabel,
+    DropdownMenuSeparator,
+    DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
-import { 
-    Dialog, 
-    DialogContent, 
-    DialogDescription, 
-    DialogFooter, 
-    DialogHeader, 
-    DialogTitle, 
-    DialogTrigger 
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -42,8 +42,8 @@ interface Channel {
     id: number;
     app_id: number;
     type: 'sms' | 'email' | 'slack';
-    name: string;
-    config: any;
+    display_name: string;
+    config_encrypted: any;
     is_active: boolean;
     app: {
         name: string;
@@ -71,9 +71,16 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
     const { data, setData, post, processing, reset, errors } = useForm({
         app_id: '',
         type: 'email',
-        name: '',
-        config: {},
+        display_name: '',
+        config_encrypted: {} as Record<string, string>,
     });
+
+    const handleConfigChange = (key: string, value: string) => {
+        setData('config_encrypted', {
+            ...data.config_encrypted,
+            [key]: value
+        });
+    };
 
     const { data: testData, setData: setTestData, post: postTest, processing: testing } = useForm({
         recipient: '',
@@ -119,14 +126,14 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
     return (
         <>
             <Head title="Channels" />
-            
+
             <div className="flex flex-col gap-6 p-4 md:p-8 h-full bg-neutral-50/30 dark:bg-black/20">
                 <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
                     <div>
                         <h1 className="text-2xl font-bold tracking-tight">Channels</h1>
                         <p className="text-sm text-muted-foreground">Configure your delivery endpoints (Twilio, SendGrid, Slack, etc).</p>
                     </div>
-                    
+
                     <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                         <DialogTrigger asChild>
                             <Button className="bg-indigo-600 hover:bg-indigo-700">
@@ -171,16 +178,85 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
                                     </div>
                                     <div className="grid gap-2">
                                         <Label htmlFor="cname">Display Name</Label>
-                                        <Input 
-                                            id="cname" 
-                                            placeholder="e.g. Primary Email Provider" 
-                                            value={data.name} 
-                                            onChange={e => setData('name', e.target.value)}
+                                        <Input
+                                            id="cname"
+                                            placeholder="e.g. Primary Email Provider"
+                                            value={data.display_name}
+                                            onChange={e => setData('display_name', e.target.value)}
                                         />
-                                        {errors.name && <p className="text-xs text-rose-500">{errors.name}</p>}
+                                        {errors.display_name && <p className="text-xs text-rose-500">{errors.display_name}</p>}
                                     </div>
-                                    <div className="p-3 rounded-md bg-neutral-100 dark:bg-neutral-900 border border-sidebar-border text-xs text-muted-foreground italic text-center">
-                                       Configuration fields (API Keys, Webhooks) will depend on the selected provider.
+                                    <div className="space-y-4 border-t pt-4 mt-2">
+                                        <Label className="text-indigo-600 font-bold uppercase text-[10px] tracking-wider">Provider Configuration</Label>
+
+                                        {data.type === 'slack' && (
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="webhook">Webhook URL</Label>
+                                                <Input
+                                                    id="webhook"
+                                                    placeholder="https://hooks.slack.com/services/..."
+                                                    value={data.config_encrypted.webhook_url || ''}
+                                                    onChange={e => handleConfigChange('webhook_url', e.target.value)}
+                                                />
+                                            </div>
+                                        )}
+
+                                        {data.type === 'email' && (
+                                            <>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="apikey">SendGrid API Key</Label>
+                                                    <Input
+                                                        id="apikey"
+                                                        type="password"
+                                                        placeholder="SG.xxxx"
+                                                        value={data.config_encrypted.api_key || ''}
+                                                        onChange={e => handleConfigChange('api_key', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="from_e">From Email</Label>
+                                                    <Input
+                                                        id="from_e"
+                                                        placeholder="notifications@yourdomain.com"
+                                                        value={data.config_encrypted.from_email || ''}
+                                                        onChange={e => handleConfigChange('from_email', e.target.value)}
+                                                    />
+                                                </div>
+                                            </>
+                                        )}
+
+                                        {data.type === 'sms' && (
+                                            <>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="sid">Twilio SID</Label>
+                                                    <Input
+                                                        id="sid"
+                                                        placeholder="ACxxxx"
+                                                        value={data.config_encrypted.sid || ''}
+                                                        onChange={e => handleConfigChange('sid', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="token">Twilio Token</Label>
+                                                    <Input
+                                                        id="token"
+                                                        type="password"
+                                                        value={data.config_encrypted.token || ''}
+                                                        onChange={e => handleConfigChange('token', e.target.value)}
+                                                    />
+                                                </div>
+                                                <div className="grid gap-2">
+                                                    <Label htmlFor="from_n">From Number</Label>
+                                                    <Input
+                                                        id="from_n"
+                                                        placeholder="+123456789"
+                                                        value={data.config_encrypted.from_number || ''}
+                                                        onChange={e => handleConfigChange('from_number', e.target.value)}
+                                                    />
+                                                </div>
+                                            </>
+                                        )}
+                                        {errors.config_encrypted && <p className="text-xs text-rose-500">{errors.config_encrypted}</p>}
                                     </div>
                                 </div>
                                 <DialogFooter>
@@ -209,10 +285,10 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
                                     <div className={`p-4 rounded-xl ${getTypeColor(channel.type)} bg-opacity-10 hidden md:block`}>
                                         {getIcon(channel.type)}
                                     </div>
-                                    
+
                                     <div className="flex-1 space-y-1">
                                         <div className="flex items-center gap-2">
-                                            <h3 className="font-bold text-lg">{channel.name}</h3>
+                                            <h3 className="font-bold text-lg">{channel.display_name}</h3>
                                             <Badge variant={channel.is_active ? 'default' : 'secondary'} className={channel.is_active ? 'bg-emerald-500 hover:bg-emerald-600' : ''}>
                                                 {channel.is_active ? 'Active' : 'Inactive'}
                                             </Badge>
@@ -222,9 +298,9 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
                                     </div>
 
                                     <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <Button 
-                                            variant="outline" 
-                                            size="sm" 
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
                                             className="h-8 gap-2 border-indigo-200 text-indigo-700 hover:bg-indigo-50"
                                             onClick={() => {
                                                 setTestingChannel(channel);
@@ -233,7 +309,7 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
                                         >
                                             <Zap className="h-3 w-3" /> Test
                                         </Button>
-                                        
+
                                         <DropdownMenu>
                                             <DropdownMenuTrigger asChild>
                                                 <Button variant="ghost" size="icon" className="h-8 w-8">
@@ -283,8 +359,8 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
                         <div className="grid gap-4 py-4">
                             <div className="grid gap-2">
                                 <Label htmlFor="recipient">Recipient</Label>
-                                <Input 
-                                    id="recipient" 
+                                <Input
+                                    id="recipient"
                                     placeholder={testingChannel?.type === 'email' ? 'user@example.com' : '+123456789'}
                                     value={testData.recipient}
                                     onChange={e => setTestData('recipient', e.target.value)}
@@ -293,8 +369,8 @@ export default function ChannelsIndex({ channels, apps, flash }: PageProps) {
                             </div>
                             <div className="grid gap-2">
                                 <Label htmlFor="tmsg">Test Message</Label>
-                                <Textarea 
-                                    id="tmsg" 
+                                <Textarea
+                                    id="tmsg"
                                     value={testData.message}
                                     onChange={e => setTestData('message', e.target.value)}
                                     rows={3}

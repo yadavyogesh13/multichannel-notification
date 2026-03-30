@@ -25,7 +25,7 @@ class Channel extends Model
     ];
 
     protected $casts = [
-        'config_encrypted' => 'encrypted',
+        'config_encrypted' => 'encrypted:json',     //This Fix allows array to be encrypted
         'is_verified' => 'boolean',
         'is_active' => 'boolean',
         'last_used_at' => 'datetime',
